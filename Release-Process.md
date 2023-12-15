@@ -67,7 +67,7 @@ by selecting the corresponding [action](https://github.com/eclipse-kuksa/kuksa-c
 
 For now we keep it simple and try to reuse kuksa.val format
 
-* Use the form `kuksa-can-provider 0.4.0 Release`
+* Use the form `KUKSA CAN Provider 0.4.0 Release`
 * Tick the "Set as a pre-release" box
 * Select Previous release tag and generate release note 
 * Add a "What is new" section, make a summary based on git history
