@@ -8,10 +8,65 @@ Release testing is done for components in status Beta/production/stable/mature a
 * All feeders/providers updates to use new kuksa-client release
 * Running latest released Broker/Server as needed
 
-# Databroker (TLS +  Token)
+*Note 2024-05-03: As KUKSA Server is deprecated we do not any longer test connection towards KUKSA Server as part of Release Testing,*
+*unless changes related to Server/VISS-functionality has been performed*
+
+
+# Basic testing with Databroker (Insecure, No TLS)
+
+`~/kuksa-databroker$ cargo run --bin databroker -- --metadata data/vss-core/vss_release_4.0.json --insecure`
+
+## Python Client test
+
+Or use databroker-cli, just needed to check that dbc values are actually are set
 
 ```
-erik@debian3:~/kuksa.val/kuksa_databroker$ cargo run --bin databroker -- --metadata ../data/vss-core/vss_release_4.0.json --tls-cert ../kuksa_certificates/Server.pem --tls-private-key ../kuksa_certificates/Server.key --jwt-public-key ../kuksa_certificates/jwt/jwt.key.pub
+erik@debian6:~/kuksa-python-sdk/kuksa-client$ kuksa-client grpc://127.0.0.1:55555
+
+
+Test Client> setValue Vehicle.Speed 33
+OK
+
+Test Client> getValue Vehicle.Speed
+```
+## CAN Provider
+
+They rely on the client, so some testing is necessary. Two options exist, either build and install kuksa-client locally, or upload an alpha package to pypi. Testing with an uploaded package is preferable as that also tests that Pypi packaging works as expected.
+
+Start DBC Feeder using default settings
+
+erik@debian3:~/kuksa.val.feeders/dbc2val$ ./dbcfeeder.py
+
+
+Let it run for a while, verify with Python client (or databroker CLI) that Vehicle.Speed change now and then (it takes some time to see the first change).
+```
+Test Client> getValue Vehicle.Speed                          
+{
+    "path": "Vehicle.Speed",
+    "value": {
+        "value": 77.0,
+        "timestamp": "2023-07-20T13:17:26.946733+00:00"
+    }
+}
+
+Test Client> getValue Vehicle.Speed
+{
+    "path": "Vehicle.Speed",
+    "value": {
+        "value": 54.0,
+        "timestamp": "2023-07-20T13:17:33.924064+00:00"
+    }
+}
+```
+
+
+# Databroker (TLS +  Token)
+
+`erik@debian3:~/kuksa.val/kuksa_databroker$ cargo run --bin databroker -- --metadata ../data/vss-core/vss_release_4.0.json --insecure`
+
+```
+erik@debian6:~/kuksa-databroker$ cargo run --bin databroker -- --metadata data/vss-core/vss_release_4.0.json --tls-cert certificates/Server.pem --tls-private-key certificates/Server.key --jwt-public-key certificates/jwt/jwt.key.pub
+
 
 ```
 
